@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # API Server
+  api-server:
+    build:
+      context: .
+      dockerfile: packages/api-server/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - OPENROUTER_API_URL=${OPENROUTER_API_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+    volumes:
+      - ./packages/api-server:/app/packages/api-server
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/api-server/node_modules
+      - /app/packages/shared/node_modules
+    depends_on:
+      - postgres
+    networks:
+      - openx-network
+
+  # Web Portal (Next.js)
+  web-portal:
+    build:
+      context: .
+      dockerfile: packages/web-portal/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+    volumes:
+      - ./packages/web-portal:/app/packages/web-portal
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/web-portal/node_modules
+      - /app/packages/shared/node_modules
+    depends_on:
+      - api-server
+    networks:
+      - openx-network
+
+  # PostgreSQL Database (for local development/testing)
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=openx_dev
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - openx-network
+
+  # Redis (for caching and rate limiting)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - openx-network
+
+  # Nginx (for reverse proxy in production-like setup)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - web-portal
+      - api-server
+    networks:
+      - openx-network
+    profiles:
+      - production
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  openx-network:
+    driver: bridge

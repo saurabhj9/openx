@@ -1,0 +1,24 @@
+{
+  "name": "@openx/shared",
+  "version": "1.0.0",
+  "description": "Shared TypeScript types and utilities for OpenX",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit"
+  },
+  "files": [
+    "dist/**/*"
+  ],
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  },
+  "keywords": [
+    "typescript",
+    "types",
+    "shared"
+  ]
+}

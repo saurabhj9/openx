@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # API Server (Development)
+  api-server:
+    build:
+      context: .
+      dockerfile: packages/api-server/Dockerfile.dev
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - OPENROUTER_API_URL=${OPENROUTER_API_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - LOG_LEVEL=debug
+    volumes:
+      - ./packages/api-server:/app/packages/api-server
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/api-server/node_modules
+      - /app/packages/shared/node_modules
+    command: npm run dev
+    networks:
+      - openx-network
+
+  # Web Portal (Development)
+  web-portal:
+    build:
+      context: .
+      dockerfile: packages/web-portal/Dockerfile.dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+    volumes:
+      - ./packages/web-portal:/app/packages/web-portal
+      - ./packages/shared:/app/packages/shared
+      - /app/packages/web-portal/node_modules
+      - /app/packages/shared/node_modules
+    command: npm run dev
+    networks:
+      - openx-network
+
+networks:
+  openx-network:
+    driver: bridge

@@ -1,0 +1,56 @@
+{
+  "name": "openx",
+  "version": "1.0.0",
+  "description": "AI-powered browser extension for X (Twitter)",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\" \"npm run dev:extension\"",
+    "dev:web": "npm run dev --workspace=packages/web-portal",
+    "dev:api": "npm run dev --workspace=packages/api-server", 
+    "dev:extension": "npm run dev --workspace=packages/browser-extension",
+    "build": "npm run build --workspaces",
+    "build:web": "npm run build --workspace=packages/web-portal",
+    "build:api": "npm run build --workspace=packages/api-server",
+    "build:extension": "npm run build --workspace=packages/browser-extension",
+    "lint": "npm run lint --workspaces",
+    "lint:fix": "npm run lint:fix --workspaces",
+    "lint:staged": "lint-staged",
+    "test": "npm run test --workspaces",
+    "clean": "npm run clean --workspaces && rimraf node_modules",
+    "type-check": "npm run type-check --workspaces",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.54.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-jsx-a11y": "^6.8.0",
+    "eslint-plugin-prettier": "^5.0.1",
+    "eslint-plugin-react": "^7.33.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.1.0",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "ai",
+    "twitter",
+    "browser-extension",
+    "openrouter",
+    "social-media"
+  ],
+  "author": "OpenX Team",
+  "license": "MIT"
+}
