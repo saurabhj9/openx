@@ -11,7 +11,7 @@ module.exports = (env, argv) => {
     devtool: isProduction ? 'source-map' : 'inline-source-map',
     entry: {
       background: './src/background/index.ts',
-      content: './src/content/index.tsx',
+      content: './src/content/index.ts',
       popup: './src/popup/index.tsx',
     },
     output: {
@@ -28,6 +28,10 @@ module.exports = (env, argv) => {
         },
         {
           test: /\.css$/,
+          use: ['style-loader', 'css-loader'],
+        },
+        {
+          test: /\.scss$/,
           use: ['style-loader', 'css-loader', 'postcss-loader'],
         },
         {
@@ -56,6 +60,10 @@ module.exports = (env, argv) => {
             from: 'src/icons',
             to: 'icons',
             noErrorOnMissing: true,
+          },
+          {
+            from: 'src/content/styles.css',
+            to: 'content.css',
           },
         ],
       }),
